@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/navigation/app_session.dart';
 import '../../../../core/network/api_provider.dart';
+import '../../../../core/utils/push_messaging.dart';
 import '../../data/datasources/notifications_remote_datasource.dart';
+import '../../data/models/app_notification_model.dart';
 import '../../data/repositories/notifications_repository_impl.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notifications_repository.dart';
@@ -58,3 +60,7 @@ final hasUnreadNotificationsProvider = Provider.autoDispose<bool>(
       ref.watch(notificationsProvider).value?.any((item) => !item.isRead) ??
       false,
 );
+
+/// A push read as the record it announces (ADR 0040).
+AppNotification notificationFromPush(PushMessage push) =>
+    AppNotificationModel.fromPush(push);

@@ -1,6 +1,6 @@
 # 0039 — Notifications on the API, and the device registered at sign-in
 
-- **Status:** Accepted
+- **Status:** Accepted; how push reaches a device settled by [0040](0040-push-delivered-by-installation-id.md)
 - **Recorded:** 2026-11-28
 - **Supersedes:** the mock and "opening marks all read" in
   [0031](0031-notifications-built-as-a-mock.md)

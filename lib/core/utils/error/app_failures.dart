@@ -101,6 +101,15 @@ abstract final class AppFailures {
     message: "This file can't be shown here.",
   );
 
+  /// The user refused notifications, or push couldn't be set up. Nothing
+  /// shows it yet; the app works without push.
+  static const AppFailure notificationsOff = AppFailure(
+    type: FailureType.forbidden,
+    message:
+        'Notifications are off for Property Intel. You can turn them on in '
+        'Settings.',
+  );
+
   /// Firebase gave no installation id, which sign-in needs to register the
   /// device; most often the device is offline.
   static const AppFailure deviceUnregistered = AppFailure(

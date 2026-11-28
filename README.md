@@ -17,7 +17,8 @@ audiences:
 No code generation, no environment files, no keys to install. Firebase's
 client config (`lib/firebase_options.dart`, `android/app/google-services.json`,
 `ios/Runner/GoogleService-Info.plist`) is in the repo; sign-in needs it
-(ADR 0039). `flutterfire configure` regenerates it.
+(ADR 0039). `flutterfire configure` regenerates it. Push on iOS also needs the
+APNs auth key uploaded in the Firebase console, and a real device (ADR 0040).
 
 ## Run it
 

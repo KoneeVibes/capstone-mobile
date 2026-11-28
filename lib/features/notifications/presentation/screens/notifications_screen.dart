@@ -10,27 +10,16 @@ import '../../../../core/utils/error/async_value_x.dart';
 import '../../../../shared/widgets/app_shimmer.dart';
 import '../../../../shared/widgets/app_state_view.dart';
 import '../../domain/entities/app_notification.dart';
-import '../../domain/entities/notification_target.dart';
+import '../notification_links.dart';
 import '../providers/notifications_provider.dart';
 
 /// The signed-in user's notifications. A tap marks one read and opens what
 /// it is about (ADR 0039).
 class NotificationsScreen extends ConsumerStatefulWidget {
-  const NotificationsScreen({
-    required this.caseDetailRouteName,
-    required this.chatRouteName,
-    required this.disputeRouteName,
-    super.key,
-  });
+  const NotificationsScreen({required this.links, super.key});
 
-  /// The role's case detail, inside its Cases tab. Takes `caseId`.
-  final String caseDetailRouteName;
-
-  /// The role's case conversation. Takes `caseId`.
-  final String chatRouteName;
-
-  /// The role's dispute. Takes `caseId` and `disputeId`.
-  final String disputeRouteName;
+  /// The role's case detail, chat and dispute routes.
+  final NotificationLinks links;
 
   @override
   ConsumerState<NotificationsScreen> createState() =>
@@ -51,27 +40,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   void _open(AppNotification item) {
     ref.read(notificationsProvider.notifier).markRead(item.id);
-    switch (item.target) {
-      // Case detail lives in the Cases tab: go there rather than push a
-      // second shell over this screen.
-      case CaseTarget(:final caseId):
-        context.goNamed(
-          widget.caseDetailRouteName,
-          pathParameters: {'caseId': caseId},
-        );
-      case ChatTarget(:final caseId):
-        context.pushNamed(
-          widget.chatRouteName,
-          pathParameters: {'caseId': caseId},
-        );
-      case DisputeTarget(:final caseId, :final disputeId):
-        context.pushNamed(
-          widget.disputeRouteName,
-          pathParameters: {'caseId': caseId, 'disputeId': disputeId},
-        );
-      case NoTarget():
-        break;
-    }
+    openNotificationTarget(GoRouter.of(context), item.target, widget.links);
   }
 
   @override

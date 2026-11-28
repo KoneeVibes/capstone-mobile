@@ -103,7 +103,9 @@ SecureStore ◀── AuthRepository ◀── AuthSessionNotifier ──▶ ses
 - **Device.** Sign-in sends this install's Firebase Installation ID and
   platform, and the API refuses it without them; sign-out sends the same ID to
   deactivate the registration. No ID, no sign-in
-  ([ADR 0039](adr/0039-notifications-on-the-api.md)).
+  ([ADR 0039](adr/0039-notifications-on-the-api.md)). Push is sent to that ID;
+  the app asks permission once signed in, and a tapped push opens what the
+  notification list would ([ADR 0040](adr/0040-push-delivered-by-installation-id.md)).
 - **Staff role.** For a staff token, sign-in also reads `GET /staff/{id}` for
   the role and fails if it cannot (a 403 reads as `regular`). The role is
   stored with the token, and `SessionUser.permissions` (`StaffPermissions`,

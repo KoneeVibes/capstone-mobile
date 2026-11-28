@@ -32,6 +32,7 @@ abstract final class ChatThreadModel {
       },
       assigneeId: _string(data['assigneeId']),
       applicantName: _string(data['applicantName']),
+      trackingId: _string(data['trackingId']),
     );
   }
 

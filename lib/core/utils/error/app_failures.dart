@@ -100,4 +100,13 @@ abstract final class AppFailures {
     type: FailureType.validation,
     message: "This file can't be shown here.",
   );
+
+  /// Firebase gave no installation id, which sign-in needs to register the
+  /// device; most often the device is offline.
+  static const AppFailure deviceUnregistered = AppFailure(
+    type: FailureType.network,
+    message:
+        "We couldn't set up this device for sign-in. Check your connection "
+        'and try again.',
+  );
 }

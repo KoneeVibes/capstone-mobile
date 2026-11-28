@@ -59,6 +59,9 @@ dependencies:
   # The Terms and Privacy Policy, bundled as markdown in assets/legal/.
   flutter_markdown_plus: ^1.0.12
 
+  #Firebase Services
+  firebase_core: ^5.2.0
+  firebase_app_installations: ^0.5.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

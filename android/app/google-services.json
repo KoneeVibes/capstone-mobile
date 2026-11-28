@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "543208640002",
+    "project_id": "capstone-298dd",
+    "storage_bucket": "capstone-298dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:543208640002:android:dea1c0f667fee8c476211b",
+        "android_client_info": {
+          "package_name": "com.capstoneglobalhq.propertyintel.propertyintelmobileapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuAvoU94HpICXrS8szUBpGwi_I3GaYHPY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

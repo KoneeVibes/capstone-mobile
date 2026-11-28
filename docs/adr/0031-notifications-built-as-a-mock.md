@@ -1,6 +1,6 @@
 # 0031 — Notifications, built as a mock
 
-- **Status:** Accepted
+- **Status:** Accepted; the mock and "opening marks all read" superseded by [0039](0039-notifications-on-the-api.md)
 - **Recorded:** 2026-11-08
 
 ## Context

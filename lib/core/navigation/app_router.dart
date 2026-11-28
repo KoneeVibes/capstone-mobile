@@ -217,6 +217,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           AppRoutes.clientNotificationsName,
         ),
         profileRouteName: AppRoutes.clientProfileName,
+        notificationLinks: (
+          caseDetail: AppRoutes.clientCaseDetailName,
+          chat: AppRoutes.clientCaseChatName,
+          dispute: AppRoutes.clientDisputeName,
+        ),
       ),
       ..._accountRoutes(
         edit: (AppRoutes.staffEditProfilePath, AppRoutes.staffEditProfileName),
@@ -237,6 +242,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           AppRoutes.staffNotificationsName,
         ),
         profileRouteName: AppRoutes.staffProfileName,
+        notificationLinks: (
+          caseDetail: AppRoutes.caseDetailName,
+          chat: AppRoutes.caseChatName,
+          dispute: AppRoutes.staffDisputeName,
+        ),
       ),
       // Branch order must match AppShell.clientTabs.
       StatefulShellRoute.indexedStack(
@@ -513,7 +523,8 @@ Widget _dispute(GoRouterState state) => DisputeDetailScreen(
 );
 
 /// One role's account screens: edit profile, the signed-in password reset
-/// (code, new password, done) and notifications. Each is a (path, name) pair.
+/// (code, new password, done) and notifications. Each is a (path, name) pair;
+/// [notificationLinks] are where a notification's tap can go.
 List<GoRoute> _accountRoutes({
   required (String, String) edit,
   required (String, String) password,
@@ -521,6 +532,7 @@ List<GoRoute> _accountRoutes({
   required (String, String) done,
   required (String, String) notifications,
   required String profileRouteName,
+  required ({String caseDetail, String chat, String dispute}) notificationLinks,
 }) => [
   GoRoute(
     path: edit.$1,
@@ -551,7 +563,11 @@ List<GoRoute> _accountRoutes({
   GoRoute(
     path: notifications.$1,
     name: notifications.$2,
-    builder: (context, state) => const NotificationsScreen(),
+    builder: (context, state) => NotificationsScreen(
+      caseDetailRouteName: notificationLinks.caseDetail,
+      chatRouteName: notificationLinks.chat,
+      disputeRouteName: notificationLinks.dispute,
+    ),
   ),
 ];
 

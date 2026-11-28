@@ -1,57 +1,125 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:propertyintelmobileapp/core/navigation/app_session.dart';
+import 'package:propertyintelmobileapp/core/utils/error/app_failure.dart';
+import 'package:propertyintelmobileapp/core/utils/error/failure_type.dart';
+import 'package:propertyintelmobileapp/core/utils/result.dart';
+import 'package:propertyintelmobileapp/features/notifications/domain/entities/app_notification.dart';
+import 'package:propertyintelmobileapp/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:propertyintelmobileapp/features/notifications/presentation/providers/notifications_provider.dart';
 
+class MockRepository extends Mock implements NotificationsRepository {}
+
+AppNotification _item(String id, {bool isRead = false}) => AppNotification(
+  id: id,
+  category: NotificationCategory.assigned,
+  title: 'Case Assigned',
+  body: 'Body',
+  createdAt: DateTime.utc(2026, 11, 28),
+  isRead: isRead,
+  caseId: 'case-$id',
+);
+
 void main() {
+  late MockRepository repository;
+
+  setUp(() {
+    repository = MockRepository();
+    when(
+      () => repository.markRead(any()),
+    ).thenAnswer((_) async => const Ok(null));
+  });
+
   ProviderContainer makeContainer(SessionUser? user) {
     final container = ProviderContainer(
-      overrides: [sessionProvider.overrideWithValue(user)],
+      overrides: [
+        sessionProvider.overrideWithValue(user),
+        notificationsRepositoryProvider.overrideWithValue(repository),
+      ],
     );
     addTearDown(container.dispose);
+    container.listen(hasUnreadNotificationsProvider, (_, _) {});
     return container;
   }
 
+  const client = SessionUser(id: 'user-2', role: AppRole.client);
+
   test('shows nothing while signed out', () async {
-    final container = makeContainer(null)
-      ..listen(notificationsProvider, (_, _) {});
+    final container = makeContainer(null);
     await Future<void>.delayed(Duration.zero);
 
     expect(container.read(notificationsProvider).isLoading, isTrue);
     expect(container.read(hasUnreadNotificationsProvider), isFalse);
+    verifyNever(() => repository.fetchNotifications());
   });
 
-  test('seeds each role its own unread list', () async {
-    final staff = makeContainer(
-      const SessionUser(id: 'user-1', role: AppRole.staff),
-    )..listen(hasUnreadNotificationsProvider, (_, _) {});
-    final client = makeContainer(
-      const SessionUser(id: 'user-2', role: AppRole.client),
-    );
+  test('the dot shows while anything is unread', () async {
+    when(
+      () => repository.fetchNotifications(),
+    ).thenAnswer((_) async => Ok([_item('a'), _item('b', isRead: true)]));
+    final container = makeContainer(client);
 
-    final staffItems = await staff.read(notificationsProvider.future);
-    final clientItems = await client.read(notificationsProvider.future);
-
-    expect(staffItems.first.title, 'Saith Godwin Assigned');
-    expect(
-      clientItems.map((item) => item.title),
-      isNot(contains('Saith Godwin Assigned')),
-    );
-    expect(staff.read(hasUnreadNotificationsProvider), isTrue);
-  });
-
-  test('marking all read clears the dot', () async {
-    final container = makeContainer(
-      const SessionUser(id: 'user-1', role: AppRole.staff),
-    )..listen(hasUnreadNotificationsProvider, (_, _) {});
     await container.read(notificationsProvider.future);
 
-    await container.read(notificationsProvider.notifier).markAllRead();
+    expect(container.read(hasUnreadNotificationsProvider), isTrue);
+  });
 
-    expect(container.read(hasUnreadNotificationsProvider), isFalse);
-    expect(
-      container.read(notificationsProvider).value!.every((n) => n.isRead),
-      isTrue,
+  test(
+    'markRead flips that row, tells the server, and clears the dot',
+    () async {
+      when(
+        () => repository.fetchNotifications(),
+      ).thenAnswer((_) async => Ok([_item('a'), _item('b', isRead: true)]));
+      final container = makeContainer(client);
+      await container.read(notificationsProvider.future);
+
+      await container.read(notificationsProvider.notifier).markRead('a');
+
+      expect(container.read(notificationsProvider).value!.first.isRead, isTrue);
+      expect(container.read(hasUnreadNotificationsProvider), isFalse);
+      verify(() => repository.markRead('a')).called(1);
+    },
+  );
+
+  test('an already-read row sends nothing', () async {
+    when(
+      () => repository.fetchNotifications(),
+    ).thenAnswer((_) async => Ok([_item('b', isRead: true)]));
+    final container = makeContainer(client);
+    await container.read(notificationsProvider.future);
+
+    await container.read(notificationsProvider.notifier).markRead('b');
+
+    verifyNever(() => repository.markRead(any()));
+  });
+
+  test('a failed receipt leaves the row read until the next load', () async {
+    when(
+      () => repository.fetchNotifications(),
+    ).thenAnswer((_) async => Ok([_item('a')]));
+    when(() => repository.markRead('a')).thenAnswer(
+      (_) async =>
+          const Err(AppFailure(type: FailureType.network, message: 'Offline')),
     );
+    final container = makeContainer(client);
+    await container.read(notificationsProvider.future);
+
+    await container.read(notificationsProvider.notifier).markRead('a');
+
+    expect(container.read(notificationsProvider).value!.single.isRead, isTrue);
+    expect(container.read(notificationsProvider).hasError, isFalse);
+  });
+
+  test('refresh re-reads the list', () async {
+    when(
+      () => repository.fetchNotifications(),
+    ).thenAnswer((_) async => Ok([_item('a')]));
+    final container = makeContainer(client);
+    await container.read(notificationsProvider.future);
+
+    await container.read(notificationsProvider.notifier).refresh();
+
+    verify(() => repository.fetchNotifications()).called(2);
   });
 }

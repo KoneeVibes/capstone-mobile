@@ -12,9 +12,12 @@ audiences:
 
 - Flutter **3.38** (stable channel) with Dart **3.10**
 - Android Studio with an Android SDK and an emulator, or a device
-- Xcode, for iOS builds (macOS only)
+- Xcode, for iOS builds (macOS only); the app targets iOS 15 and later
 
-No code generation, no environment files, no keys to install.
+No code generation, no environment files, no keys to install. Firebase's
+client config (`lib/firebase_options.dart`, `android/app/google-services.json`,
+`ios/Runner/GoogleService-Info.plist`) is in the repo; sign-in needs it
+(ADR 0039). `flutterfire configure` regenerates it.
 
 ## Run it
 

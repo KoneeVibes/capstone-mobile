@@ -1,7 +1,7 @@
 # 0040 — Push delivered to the Firebase Installation ID
 
 - **Status:** Accepted
-- **Recorded:** 2026-11-28
+- **Recorded:** 2026-11-28; push names its record from 2026-11-30
 - **Settles:** the open question in [0039](0039-notifications-on-the-api.md)'s
   consequences: how the backend addresses a device
 
@@ -26,6 +26,10 @@ block, and no notification `id` or `category`. He confirmed:
 - Re-registering at the next sign-in is enough when the FID changes. There
   is no call to update it mid-session.
 
+On 30 Nov 2026 the backend said a push now carries the notification `id`
+and `category`. On the wire (Android, two pushes) `data` is
+`{caseId, notificationId}`: the id, but still no category.
+
 ## Decision
 
 - **No token ever leaves the device.** Sign-in already sends the FID (ADR
@@ -39,13 +43,13 @@ block, and no notification `id` or `category`. He confirmed:
 - **Ask once signed in.** `PushNotificationHandler` (notifications feature,
   mounted in `app.dart` above the router) calls `enable()` when a session
   starts or is restored, not on first launch.
-- **A tap opens what the list would.** Without an id, a push is matched to
-  the newest record for its `caseId` in a fresh read of the list
-  (`resolvePush`). That record's `target` decides where the tap goes, through
-  the same `openNotificationTarget` the list uses. It is marked read with
-  `GET /notification/{id}`, as a tap in the list is. A push with no matching
-  record, or of a category this build doesn't know, opens its case
-  (`pushTarget`). A tap that launched the app waits until the session is
+- **A tap opens what the list would.** The app reads the push's record with
+  `GET /notification/{notificationId}`, which also marks it opened, as a tap
+  in the list does. The record's `target` decides where the tap goes, through
+  the same `openNotificationTarget` the list uses. If that read fails, or the
+  category is one this build doesn't know, the push opens its case
+  (`pushTarget`). Until 30 Nov a push had no id and was matched to the
+  newest record for its case in the list. That guess is gone. A tap that launched the app waits until the session is
   restored and the splash has handed off, and is dropped if the user signs
   out first. The role's routes are passed in (`clientNotificationLinks` /
   `staffNotificationLinks` in `app_router.dart`). The chat, opened by path id
@@ -54,10 +58,9 @@ block, and no notification `id` or `category`. He confirmed:
   front, so a push that arrives then shows its title in a snackbar with
   "View", and re-reads the list for the bell. Resuming the app re-reads it
   too, for pushes that landed in the background.
-- **Read defensively.** FCM `data` values are strings. `fromPush` reads
-  `caseId` and `disputeId` flattened onto the push (as sent), as JSON text,
-  or as a map. It reads the id from `id`, `_id` or `notificationId`, so a
-  later payload that names its record skips the list lookup.
+- **Read what is sent.** FCM `data` values are strings. `fromPush` reads
+  `notificationId` and `caseId` flattened onto the push, and the title and
+  body from the `notification` block. Everything else comes from the record.
 
 ## Consequences
 
@@ -69,9 +72,8 @@ block, and no notification `id` or `category`. He confirmed:
   heads-up channel and a monochrome icon were considered and dropped.
 - A push with no `notification` block (data only) shows nothing in the tray.
   The backend sends one today.
-- Two notifications for the same case arriving close together both open the
-  newer one's target, until pushes carry their own `id` (asked of the
-  backend).
+- A tapped push costs one request before it opens. Over a cold host that can
+  take ~23 s, so the push opens late rather than at the wrong place.
 - Checked live on Android 15 (Galaxy S21 Ultra), 28 Nov 2026: registration;
   with the app open, the snackbar's View opening the case; backgrounded and
   closed, a tray tap opening the chat. Each marked its notification read.

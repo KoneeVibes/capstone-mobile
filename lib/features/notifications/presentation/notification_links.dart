@@ -48,18 +48,8 @@ void openNotificationTarget(
   }
 }
 
-/// A push carries only `caseId` (wire, 28 Nov 2026), so the record comes from
-/// the list: the newest for that case, which the push announced.
-AppNotification resolvePush(AppNotification push, List<AppNotification> list) {
-  if (push.id.isNotEmpty || push.caseId == null) return push;
-  for (final item in list) {
-    if (item.caseId == push.caseId) return item;
-  }
-  return push;
-}
-
 /// Where a push opens: its record's target, or its case when the record has
-/// none this build knows (an unmatched push, a new category).
+/// none this build knows (a record that couldn't be read, a new category).
 NotificationTarget pushTarget(AppNotification push) {
   final target = push.target;
   final caseId = push.caseId;

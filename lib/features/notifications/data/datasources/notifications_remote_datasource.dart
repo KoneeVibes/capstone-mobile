@@ -4,12 +4,15 @@ import '../../../../core/network/api_pagination.dart';
 import '../../domain/entities/app_notification.dart';
 import '../models/app_notification_model.dart';
 
-/// `GET /notification` and `GET /notification/{id}`. Throws; the repository
-/// converts.
+/// `GET /notification`, `GET /notification/{id}` and
+/// `PATCH /notification/mark-as-opened`. Throws; the repository converts.
 abstract class NotificationsRemoteDataSource {
   Future<List<AppNotification>> fetchNotifications();
 
-  Future<void> markRead(String id);
+  /// Reading one is what marks it opened.
+  Future<AppNotification> fetchNotification(String id);
+
+  Future<void> markAllRead();
 }
 
 class NotificationsRemoteDataSourceImpl
@@ -25,9 +28,23 @@ class NotificationsRemoteDataSourceImpl
         AppNotificationModel.listFromJson,
       );
 
-  /// Reading one is what marks it opened; the record itself isn't needed.
   @override
-  Future<void> markRead(String id) async {
-    await _client.get<void>(ApiEndpoints.notificationById(id), decoder: (_) {});
+  Future<AppNotification> fetchNotification(String id) async {
+    final response = await _client.get<AppNotification>(
+      ApiEndpoints.notificationById(id),
+      decoder: (data) => AppNotificationModel.fromJson(
+        data is Map<String, dynamic> ? data : const {},
+      ),
+    );
+    return response.data;
+  }
+
+  /// The answer's counts aren't needed (and `modifiedCount` is off, 30 Nov).
+  @override
+  Future<void> markAllRead() async {
+    await _client.patch<void>(
+      ApiEndpoints.notificationsMarkAllOpened,
+      decoder: (_) {},
+    );
   }
 }

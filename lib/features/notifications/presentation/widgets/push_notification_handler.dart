@@ -127,10 +127,9 @@ class _PushNotificationHandlerState
   }
 
   Future<void> _open(AppNotification push) async {
-    final item = push.id.isEmpty ? await _fromList(push) : push;
+    final item = push.id.isEmpty ? push : await _fetch(push);
     final role = ref.read(sessionProvider)?.role;
     if (!mounted || role == null) return;
-    if (item.id.isNotEmpty) unawaited(_markRead(item.id));
     openNotificationTarget(
       widget.router,
       pushTarget(item),
@@ -138,17 +137,14 @@ class _PushNotificationHandlerState
     );
   }
 
-  Future<AppNotification> _fromList(AppNotification push) async {
+  /// The push has no category, so its record is read, which also marks it
+  /// opened. If that fails the push still opens its case (ADR 0040).
+  Future<AppNotification> _fetch(AppNotification push) async {
     final result = await ref
         .read(notificationsRepositoryProvider)
-        .fetchNotifications();
-    return resolvePush(push, result.valueOrNull ?? const []);
-  }
-
-  /// As a tap in the list; a failed receipt isn't shown (ADR 0039).
-  Future<void> _markRead(String id) async {
-    await ref.read(notificationsRepositoryProvider).markRead(id);
+        .fetchNotification(push.id);
     if (mounted) _reload();
+    return result.valueOrNull ?? push;
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/navigation/app_session.dart';
 import '../../../../core/network/api_provider.dart';
+import '../../../../core/utils/error/app_failure.dart';
 import '../../../../core/utils/push_messaging.dart';
 import '../../data/datasources/notifications_remote_datasource.dart';
 import '../../data/models/app_notification_model.dart';
@@ -44,7 +45,25 @@ class NotificationsNotifier extends AsyncNotifier<List<AppNotification>> {
     state = AsyncData([
       for (final item in current) item.id == id ? item.markRead() : item,
     ]);
-    await ref.read(notificationsRepositoryProvider).markRead(id);
+    await ref.read(notificationsRepositoryProvider).fetchNotification(id);
+  }
+
+  /// Marks every row read at once, then on the server. Unlike a tap's receipt
+  /// the write is the point, so a failure puts the rows back and is returned.
+  Future<AppFailure?> markAllRead() async {
+    final current = state.value;
+    if (current == null || current.every((item) => item.isRead)) return null;
+    final marked = [for (final item in current) item.markRead()];
+    state = AsyncData(marked);
+    final result = await ref
+        .read(notificationsRepositoryProvider)
+        .markAllRead();
+    final failure = result.failureOrNull;
+    // Unless a reload has replaced the list meanwhile.
+    if (failure != null && identical(state.value, marked)) {
+      state = AsyncData(current);
+    }
+    return failure;
   }
 }
 

@@ -14,8 +14,11 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       _guard(_remote.fetchNotifications);
 
   @override
-  Future<Result<void>> markRead(String id) =>
-      _guard(() => _remote.markRead(id));
+  Future<Result<AppNotification>> fetchNotification(String id) =>
+      _guard(() => _remote.fetchNotification(id));
+
+  @override
+  Future<Result<void>> markAllRead() => _guard(_remote.markAllRead);
 
   static Future<Result<T>> _guard<T>(Future<T> Function() action) async {
     try {

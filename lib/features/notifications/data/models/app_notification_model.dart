@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../../../../core/formatting/app_formatters.dart';
 import '../../../../core/utils/push_messaging.dart';
 import '../../../../shared/extensions/string_extensions.dart';
@@ -30,33 +28,14 @@ abstract final class AppNotificationModel {
     );
   }
 
-  /// A push carries the record's fields as FCM strings, so `data` arrives as
-  /// JSON text, or flattened onto the push (ADR 0040).
-  static AppNotification fromPush(PushMessage push) {
-    final fields = push.data;
-    return fromJson({
-      ...fields,
-      'id': fields['id'] ?? fields['_id'] ?? fields['notificationId'],
-      'title': fields['title'] ?? push.title,
-      'message': fields['message'] ?? push.body,
-      'data': {
-        'caseId': fields['caseId'],
-        'disputeId': fields['disputeId'],
-        ..._links(fields['data']),
-      },
-    });
-  }
-
-  static Map<String, dynamic> _links(Object? data) {
-    if (data is Map<String, dynamic>) return data;
-    if (data is! String) return const {};
-    try {
-      final decoded = jsonDecode(data);
-      return decoded is Map<String, dynamic> ? decoded : const {};
-    } on FormatException {
-      return const {};
-    }
-  }
+  /// A push names its record and case but not its category (wire, 30 Nov
+  /// 2026): `data` is `{caseId, notificationId}`, the text in `notification`.
+  static AppNotification fromPush(PushMessage push) => fromJson({
+    'id': push.data['notificationId'],
+    'title': push.title,
+    'message': push.body,
+    'data': {'caseId': push.data['caseId']},
+  });
 
   /// The `data` array of the list; a row without an id cannot be opened.
   static List<AppNotification> listFromJson(Object? data) {

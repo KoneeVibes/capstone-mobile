@@ -7,6 +7,7 @@ import '../../../../core/sizing/app_sizing.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/error/async_value_x.dart';
+import '../../../../shared/extensions/context_extensions.dart';
 import '../../../../shared/widgets/app_shimmer.dart';
 import '../../../../shared/widgets/app_state_view.dart';
 import '../../domain/entities/app_notification.dart';
@@ -14,7 +15,7 @@ import '../notification_links.dart';
 import '../providers/notifications_provider.dart';
 
 /// The signed-in user's notifications. A tap marks one read and opens what
-/// it is about (ADR 0039).
+/// it is about; the app bar marks them all read (ADR 0039).
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({required this.links, super.key});
 
@@ -43,6 +44,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     openNotificationTarget(GoRouter.of(context), item.target, widget.links);
   }
 
+  Future<void> _markAllRead() async {
+    final failure = await ref
+        .read(notificationsProvider.notifier)
+        .markAllRead();
+    if (failure != null && mounted) context.showFailure(failure);
+  }
+
   @override
   Widget build(BuildContext context) {
     final notifications = ref.watch(notificationsProvider);
@@ -60,6 +68,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           onPressed: () => context.pop(),
         ),
         title: const Text('Notifications', style: AppTextStyles.titleMedium),
+        actions: [
+          if (ref.watch(hasUnreadNotificationsProvider))
+            IconButton(
+              tooltip: 'Mark all as read',
+              icon: const Icon(Icons.done_all),
+              onPressed: _markAllRead,
+            ),
+        ],
       ),
       body: items != null
           ? RefreshIndicator(

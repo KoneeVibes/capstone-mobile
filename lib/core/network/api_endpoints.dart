@@ -69,6 +69,10 @@ abstract final class ApiEndpoints {
 
   static String notificationById(String id) => '$notifications/$id';
 
+  // Marks every one of the user's notifications opened; no body.
+  static const String notificationsMarkAllOpened =
+      '$notifications/mark-as-opened';
+
   // Payment: the invoice a new case creates, and the Paystack transaction that
   // settles it.
 

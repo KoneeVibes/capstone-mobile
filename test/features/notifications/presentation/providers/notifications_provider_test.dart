@@ -26,8 +26,13 @@ void main() {
 
   setUp(() {
     repository = MockRepository();
+    when(() => repository.fetchNotification(any())).thenAnswer(
+      (invocation) async => Ok(
+        _item(invocation.positionalArguments.first as String, isRead: true),
+      ),
+    );
     when(
-      () => repository.markRead(any()),
+      () => repository.markAllRead(),
     ).thenAnswer((_) async => const Ok(null));
   });
 
@@ -78,7 +83,7 @@ void main() {
 
       expect(container.read(notificationsProvider).value!.first.isRead, isTrue);
       expect(container.read(hasUnreadNotificationsProvider), isFalse);
-      verify(() => repository.markRead('a')).called(1);
+      verify(() => repository.fetchNotification('a')).called(1);
     },
   );
 
@@ -91,14 +96,14 @@ void main() {
 
     await container.read(notificationsProvider.notifier).markRead('b');
 
-    verifyNever(() => repository.markRead(any()));
+    verifyNever(() => repository.fetchNotification(any()));
   });
 
   test('a failed receipt leaves the row read until the next load', () async {
     when(
       () => repository.fetchNotifications(),
     ).thenAnswer((_) async => Ok([_item('a')]));
-    when(() => repository.markRead('a')).thenAnswer(
+    when(() => repository.fetchNotification('a')).thenAnswer(
       (_) async =>
           const Err(AppFailure(type: FailureType.network, message: 'Offline')),
     );
@@ -121,5 +126,62 @@ void main() {
     await container.read(notificationsProvider.notifier).refresh();
 
     verify(() => repository.fetchNotifications()).called(2);
+  });
+
+  group('markAllRead', () {
+    test('flips every row, sends one call, and clears the dot', () async {
+      when(
+        () => repository.fetchNotifications(),
+      ).thenAnswer((_) async => Ok([_item('a'), _item('b')]));
+      final container = makeContainer(client);
+      await container.read(notificationsProvider.future);
+
+      final failure = await container
+          .read(notificationsProvider.notifier)
+          .markAllRead();
+
+      expect(failure, isNull);
+      expect(
+        container.read(notificationsProvider).value!.every((i) => i.isRead),
+        isTrue,
+      );
+      expect(container.read(hasUnreadNotificationsProvider), isFalse);
+      verify(() => repository.markAllRead()).called(1);
+    });
+
+    test('sends nothing when everything is already read', () async {
+      when(
+        () => repository.fetchNotifications(),
+      ).thenAnswer((_) async => Ok([_item('a', isRead: true)]));
+      final container = makeContainer(client);
+      await container.read(notificationsProvider.future);
+
+      await container.read(notificationsProvider.notifier).markAllRead();
+
+      verifyNever(() => repository.markAllRead());
+    });
+
+    test('a failure puts the rows back and is returned', () async {
+      const offline = AppFailure(type: FailureType.network, message: 'Offline');
+      when(
+        () => repository.fetchNotifications(),
+      ).thenAnswer((_) async => Ok([_item('a'), _item('b', isRead: true)]));
+      when(
+        () => repository.markAllRead(),
+      ).thenAnswer((_) async => const Err(offline));
+      final container = makeContainer(client);
+      await container.read(notificationsProvider.future);
+
+      final failure = await container
+          .read(notificationsProvider.notifier)
+          .markAllRead();
+
+      expect(failure, offline);
+      expect(container.read(notificationsProvider).value, [
+        _item('a'),
+        _item('b', isRead: true),
+      ]);
+      expect(container.read(hasUnreadNotificationsProvider), isTrue);
+    });
   });
 }

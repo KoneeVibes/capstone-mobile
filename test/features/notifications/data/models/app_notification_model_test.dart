@@ -84,54 +84,30 @@ void main() {
   });
 
   group('fromPush', () {
-    test('reads the record from a push whose data is JSON text', () {
-      final item = AppNotificationModel.fromPush(
-        const PushMessage(
-          data: {
-            'id': '06ff8c34',
-            'category': 'dispute.rejected',
-            'title': 'Dispute Rejected',
-            'message': 'A dispute raised against case - PI-DU2964LK',
-            'data': '{"caseId":"0219cf66","disputeId":"622b93b6"}',
-          },
-        ),
-      );
+    // As sent on 30 Nov 2026 (Android): no category on the push.
+    const push = PushMessage(
+      data: {'caseId': '7e3818a4', 'notificationId': '09ced819'},
+      title: 'Additional Information Required',
+      body: 'Further information is required to proceed with your case',
+    );
 
-      expect(item.id, '06ff8c34');
-      expect(item.category, NotificationCategory.disputeRejected);
-      expect(item.title, 'Dispute Rejected');
-      expect(item.caseId, '0219cf66');
-      expect(item.disputeId, '622b93b6');
+    test('reads the record id, the case and the system text', () {
+      final item = AppNotificationModel.fromPush(push);
+
+      expect(item.id, '09ced819');
+      expect(item.caseId, '7e3818a4');
+      expect(item.category, NotificationCategory.unknown);
+      expect(item.title, 'Additional Information Required');
+      expect(item.body, startsWith('Further information'));
       expect(item.isRead, isFalse);
     });
 
-    test('reads links flattened onto the push, and the system title', () {
+    test('a push without ids leaves nothing to fetch or open', () {
       final item = AppNotificationModel.fromPush(
-        const PushMessage(
-          data: {
-            'notificationId': 'n-1',
-            'category': 'case.assigned',
-            'caseId': 'case-1',
-          },
-          title: 'Case Assigned',
-          body: 'PI-1 is yours',
-        ),
+        const PushMessage(data: {}, title: 'Hello'),
       );
 
-      expect(item.id, 'n-1');
-      expect(item.caseId, 'case-1');
-      expect(item.title, 'Case Assigned');
-      expect(item.body, 'PI-1 is yours');
-    });
-
-    test('broken data JSON leaves the push with nothing to open', () {
-      final item = AppNotificationModel.fromPush(
-        const PushMessage(
-          data: {'id': 'n-2', 'category': 'case.closed', 'data': '{oops'},
-        ),
-      );
-
-      expect(item.id, 'n-2');
+      expect(item.id, isEmpty);
       expect(item.caseId, isNull);
     });
   });

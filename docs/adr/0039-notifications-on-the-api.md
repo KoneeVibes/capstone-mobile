@@ -1,7 +1,7 @@
 # 0039 — Notifications on the API, and the device registered at sign-in
 
 - **Status:** Accepted; how push reaches a device settled by [0040](0040-push-delivered-by-installation-id.md)
-- **Recorded:** 2026-11-28
+- **Recorded:** 2026-11-28; mark all read added 2026-11-30
 - **Supersedes:** the mock and "opening marks all read" in
   [0031](0031-notifications-built-as-a-mock.md)
 
@@ -13,7 +13,10 @@ for push. Checked against the live API on 28 Nov 2026:
 - `GET /notification` lists the user's notifications, newest first, in the
   usual paged envelope. An empty list has `totalPages: 0`.
 - `GET /notification/{id}` returns one notification and marks it `opened`.
-  There is no mark-all call.
+  There was no mark-all call. `PATCH /notification/mark-as-opened` came on
+  30 Nov 2026: no body, it marks every one `opened` and answers
+  `{matchedCount, modifiedCount}`. Live, `modifiedCount` counted rows that
+  were already opened, despite the swagger.
 - A record has `title`, `message`, `category`, `status` and a free `data`
   object. `data.caseId` is the case's path id (the UUID, not `PI-…`).
   `dispute.rejected` also carries `data.disputeId`.
@@ -33,6 +36,11 @@ for push. Checked against the live API on 28 Nov 2026:
   `GET /notification/{id}`. A failed receipt isn't shown; the next load brings
   back the server's state. Unread rows show a dot, and the bell's dot stays
   while any row is unread. Opening the list no longer marks anything read.
+- **Mark all read from the app bar** (30 Nov 2026). The icon shows while
+  anything is unread. Every row turns read at once, then the app calls
+  `PATCH /notification/mark-as-opened`. The counts aren't read. Unlike a
+  tap's receipt, the write is the whole point, so a failure puts the rows
+  back and shows `AppFailure.message`.
 - **The category decides where a tap goes** (`AppNotification.target`):
 
   | Category | Opens |

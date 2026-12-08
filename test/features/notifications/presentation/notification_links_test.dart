@@ -84,4 +84,61 @@ void main() {
       );
     });
   });
+
+  group('pushOpensItself', () {
+    AppNotification push({
+      required NotificationCategory category,
+      String? caseId = 'c-1',
+      String? disputeId,
+    }) => AppNotification(
+      id: 'n-1',
+      category: category,
+      title: 'Additional Information Required',
+      body: '',
+      createdAt: DateTime.utc(2026, 12, 8),
+      caseId: caseId,
+      disputeId: disputeId,
+    );
+
+    test('a known category with its case needs no record', () {
+      expect(
+        pushOpensItself(
+          push(category: NotificationCategory.pendingInformation),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a category this build does not know waits for the record', () {
+      expect(
+        pushOpensItself(push(category: NotificationCategory.unknown)),
+        isFalse,
+      );
+    });
+
+    test('without a case there is nothing to open', () {
+      expect(
+        pushOpensItself(
+          push(category: NotificationCategory.accepted, caseId: null),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a rejected dispute waits unless the push names the dispute', () {
+      expect(
+        pushOpensItself(push(category: NotificationCategory.disputeRejected)),
+        isFalse,
+      );
+      expect(
+        pushOpensItself(
+          push(
+            category: NotificationCategory.disputeRejected,
+            disputeId: 'd-1',
+          ),
+        ),
+        isTrue,
+      );
+    });
+  });
 }

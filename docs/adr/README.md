@@ -44,7 +44,8 @@ They are kept so the reason survives the people who were in the room.
 | [0037](0037-android-release-signing.md) | Android release builds are signed with an upload key kept out of git | Accepted |
 | [0038](0038-android-backup-and-deep-linking-off.md) | Android backup and Flutter deep linking are switched off | Accepted |
 | [0039](0039-notifications-on-the-api.md) | Notifications on the API, and the device registered at sign-in | Accepted |
-| [0040](0040-push-delivered-by-installation-id.md) | Push delivered to the Firebase Installation ID | Accepted |
+| [0040](0040-push-delivered-by-installation-id.md) | Push delivered to the Firebase Installation ID | Partly superseded by 0041 |
+| [0041](0041-a-push-opens-from-its-own-category.md) | A push opens from its own category | Accepted |
 
 
 ## Writing one

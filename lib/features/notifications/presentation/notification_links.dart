@@ -48,10 +48,19 @@ void openNotificationTarget(
   }
 }
 
-/// Where a push opens: its record's target, or its case when the record has
-/// none this build knows (a record that couldn't be read, a new category).
+/// Where a push opens: its own target, or its case when it has none this
+/// build knows (a new category, a record that couldn't be read).
 NotificationTarget pushTarget(AppNotification push) {
   final target = push.target;
   final caseId = push.caseId;
   return target is NoTarget && caseId != null ? CaseTarget(caseId) : target;
 }
+
+/// Whether [push] carries enough to open without reading its record first
+/// (ADR 0041): a category this build knows, its case, and the dispute a
+/// rejected dispute needs — [AppNotification.target] would otherwise send
+/// that one to the case instead.
+bool pushOpensItself(AppNotification push) =>
+    push.target is! NoTarget &&
+    (push.category != NotificationCategory.disputeRejected ||
+        push.disputeId != null);

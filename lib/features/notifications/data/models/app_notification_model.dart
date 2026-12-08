@@ -28,13 +28,18 @@ abstract final class AppNotificationModel {
     );
   }
 
-  /// A push names its record and case but not its category (wire, 30 Nov
-  /// 2026): `data` is `{caseId, notificationId}`, the text in `notification`.
+  /// A push carries its record's `data` plus the category (wire, 8 Dec 2026):
+  /// `{caseId, notificationId, category}`, the text in `notification`. A
+  /// dispute's `data` names `disputeId`, so it is read here too.
   static AppNotification fromPush(PushMessage push) => fromJson({
     'id': push.data['notificationId'],
+    'category': push.data['category'],
     'title': push.title,
     'message': push.body,
-    'data': {'caseId': push.data['caseId']},
+    'data': {
+      'caseId': push.data['caseId'],
+      'disputeId': push.data['disputeId'],
+    },
   });
 
   /// The `data` array of the list; a row without an id cannot be opened.

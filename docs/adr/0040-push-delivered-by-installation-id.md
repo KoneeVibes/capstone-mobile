@@ -1,6 +1,7 @@
 # 0040 — Push delivered to the Firebase Installation ID
 
-- **Status:** Accepted
+- **Status:** Accepted; how a tap finds its destination settled by
+  [0041](0041-a-push-opens-from-its-own-category.md)
 - **Recorded:** 2026-11-28; push names its record from 2026-11-30
 - **Settles:** the open question in [0039](0039-notifications-on-the-api.md)'s
   consequences: how the backend addresses a device

@@ -84,22 +84,54 @@ void main() {
   });
 
   group('fromPush', () {
-    // As sent on 30 Nov 2026 (Android): no category on the push.
+    // As sent on 8 Dec 2026 (Android), category included.
     const push = PushMessage(
-      data: {'caseId': '7e3818a4', 'notificationId': '09ced819'},
+      data: {
+        'caseId': '7e3818a4',
+        'notificationId': '31813c57',
+        'category': 'case.pending-information',
+      },
       title: 'Additional Information Required',
       body: 'Further information is required to proceed with your case',
     );
 
-    test('reads the record id, the case and the system text', () {
+    test('reads the record id, the case, the category and the text', () {
       final item = AppNotificationModel.fromPush(push);
 
-      expect(item.id, '09ced819');
+      expect(item.id, '31813c57');
       expect(item.caseId, '7e3818a4');
-      expect(item.category, NotificationCategory.unknown);
+      expect(item.category, NotificationCategory.pendingInformation);
       expect(item.title, 'Additional Information Required');
       expect(item.body, startsWith('Further information'));
       expect(item.isRead, isFalse);
+    });
+
+    test('a rejected dispute names its dispute', () {
+      final item = AppNotificationModel.fromPush(
+        const PushMessage(
+          data: {
+            'caseId': '0219cf66',
+            'disputeId': '622b93b6',
+            'category': 'dispute.rejected',
+          },
+          title: 'Dispute Rejected',
+        ),
+      );
+
+      expect(item.category, NotificationCategory.disputeRejected);
+      expect(item.caseId, '0219cf66');
+      expect(item.disputeId, '622b93b6');
+    });
+
+    test('a category this build does not know stays unknown', () {
+      final item = AppNotificationModel.fromPush(
+        const PushMessage(
+          data: {'caseId': '7e3818a4', 'category': 'case.archived'},
+          title: 'Archived',
+        ),
+      );
+
+      expect(item.category, NotificationCategory.unknown);
     });
 
     test('a push without ids leaves nothing to fetch or open', () {
@@ -109,6 +141,7 @@ void main() {
 
       expect(item.id, isEmpty);
       expect(item.caseId, isNull);
+      expect(item.category, NotificationCategory.unknown);
     });
   });
 }

@@ -127,7 +127,11 @@ class _PushNotificationHandlerState
   }
 
   Future<void> _open(AppNotification push) async {
-    final item = push.id.isEmpty ? push : await _fetch(push);
+    // The record is read either way, because reading it is what marks the
+    // push opened. Only a push its own category can't place waits for the
+    // answer (ADR 0041).
+    final read = push.id.isEmpty ? null : _read(push);
+    final item = read == null || pushOpensItself(push) ? push : await read;
     final role = ref.read(sessionProvider)?.role;
     if (!mounted || role == null) return;
     openNotificationTarget(
@@ -137,9 +141,10 @@ class _PushNotificationHandlerState
     );
   }
 
-  /// The push has no category, so its record is read, which also marks it
-  /// opened. If that fails the push still opens its case (ADR 0040).
-  Future<AppNotification> _fetch(AppNotification push) async {
+  /// Reads the record, which marks it opened and brings the bell's dot in
+  /// step. A failure isn't shown: awaited, the push still opens its case
+  /// (ADR 0041).
+  Future<AppNotification> _read(AppNotification push) async {
     final result = await ref
         .read(notificationsRepositoryProvider)
         .fetchNotification(push.id);

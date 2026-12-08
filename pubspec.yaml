@@ -32,7 +32,7 @@ dependencies:
   image_picker: ^1.2.3
 
   # Document selection (property deeds, survey plans, certificates).
-  file_picker: ^11.0.3
+  file_picker: ^8.3.7
 
   # Opening case documents (survey plans, title deeds) outside the app.
   url_launcher: ^6.3.2

@@ -61,7 +61,7 @@ Questions? info@capstoneglobalhq.com
 
 ## App Store (if iOS ships)
 
-**Name** (30): `Capstone PropertyInte`
+**Name** (30): `Capstone PropertyIntel` *(22)*
 
 **Subtitle** (30): `Property due diligence, Nigeria` *(30)*
 **Promotional text** (170):

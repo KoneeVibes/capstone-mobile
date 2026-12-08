@@ -24,6 +24,7 @@ import '../../features/dashboard/presentation/screens/staff_home_screen.dart';
 import '../../features/dashboard/presentation/screens/tracking_progress_screen.dart';
 import '../../features/legal/domain/legal_document.dart';
 import '../../features/legal/presentation/screens/legal_screen.dart';
+import '../../features/notifications/presentation/notification_links.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/notifications/presentation/widgets/notification_bell.dart';
 import '../../features/payment/presentation/screens/invoice_screen.dart';
@@ -217,6 +218,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           AppRoutes.clientNotificationsName,
         ),
         profileRouteName: AppRoutes.clientProfileName,
+        notificationLinks: clientNotificationLinks,
       ),
       ..._accountRoutes(
         edit: (AppRoutes.staffEditProfilePath, AppRoutes.staffEditProfileName),
@@ -237,6 +239,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           AppRoutes.staffNotificationsName,
         ),
         profileRouteName: AppRoutes.staffProfileName,
+        notificationLinks: staffNotificationLinks,
       ),
       // Branch order must match AppShell.clientTabs.
       StatefulShellRoute.indexedStack(
@@ -498,6 +501,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
+/// Where a client's notification opens, from the list or a push.
+const NotificationLinks clientNotificationLinks = NotificationLinks(
+  caseDetail: AppRoutes.clientCaseDetailName,
+  chat: AppRoutes.clientCaseChatName,
+  dispute: AppRoutes.clientDisputeName,
+);
+
+/// Where a staff member's notification opens, from the list or a push.
+const NotificationLinks staffNotificationLinks = NotificationLinks(
+  caseDetail: AppRoutes.caseDetailName,
+  chat: AppRoutes.caseChatName,
+  dispute: AppRoutes.staffDisputeName,
+);
+
 /// The cost of a search just filed, in either role's branch.
 Widget _quote(GoRouterState state, {required String trackRouteName}) =>
     InvoiceScreen(
@@ -513,7 +530,8 @@ Widget _dispute(GoRouterState state) => DisputeDetailScreen(
 );
 
 /// One role's account screens: edit profile, the signed-in password reset
-/// (code, new password, done) and notifications. Each is a (path, name) pair.
+/// (code, new password, done) and notifications. Each is a (path, name) pair;
+/// [notificationLinks] are where a notification's tap can go.
 List<GoRoute> _accountRoutes({
   required (String, String) edit,
   required (String, String) password,
@@ -521,6 +539,7 @@ List<GoRoute> _accountRoutes({
   required (String, String) done,
   required (String, String) notifications,
   required String profileRouteName,
+  required NotificationLinks notificationLinks,
 }) => [
   GoRoute(
     path: edit.$1,
@@ -551,7 +570,7 @@ List<GoRoute> _accountRoutes({
   GoRoute(
     path: notifications.$1,
     name: notifications.$2,
-    builder: (context, state) => const NotificationsScreen(),
+    builder: (context, state) => NotificationsScreen(links: notificationLinks),
   ),
 ];
 

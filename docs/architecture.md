@@ -17,7 +17,7 @@ lib/
     storage/           SecureStore, PreferencesStore
     theme/             AppColors, AppTextStyles, AppTheme
     utils/             Result, error handling, Validators, MediaPicker, LinkOpener,
-                       DocumentPreview
+                       DocumentPreview, DeviceIdentity
   features/<name>/
     data/              datasources (IO, throw), models (DTOs), repository impls
     domain/            entities, repository interfaces, usecases (only with real logic)

@@ -267,9 +267,10 @@ class PluginMediaPickerBackend implements MediaPickerBackend {
     required Set<String> allowedExtensions,
     required bool allowMultiple,
   }) async {
-    // file_picker 11 exposes pickFiles as a static; the `.platform` accessor
-    // from earlier versions no longer exists.
-    final result = await FilePicker.pickFiles(
+    // file_picker 8.x exposes pickFiles via the `.platform` accessor. Pinned to
+    // 8.x because 11.x is Kotlin-only and needs AGP built-in Kotlin, which most
+    // Flutter plugins do not yet support.
+    final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: allowedExtensions.toList(),
       allowMultiple: allowMultiple,

@@ -15,6 +15,7 @@ class ChatThread extends Equatable {
     required this.stage,
     this.assigneeId,
     this.applicantName,
+    this.trackingId,
   });
 
   final bool isOpen;
@@ -29,6 +30,9 @@ class ChatThread extends Equatable {
 
   final String? applicantName;
 
+  /// The case's `PI-…` reference, for a screen opened by path id alone.
+  final String? trackingId;
+
   /// With [message] at the end, unless a poll already brought it.
   ChatThread withMessage(ChatMessage message) {
     if (messages.any((existing) => existing.id == message.id)) return this;
@@ -38,6 +42,7 @@ class ChatThread extends Equatable {
       stage: stage,
       assigneeId: assigneeId,
       applicantName: applicantName,
+      trackingId: trackingId,
     );
   }
 
@@ -48,5 +53,6 @@ class ChatThread extends Equatable {
     stage,
     assigneeId,
     applicantName,
+    trackingId,
   ];
 }

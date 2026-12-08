@@ -91,6 +91,27 @@ The owner should read `CN=Capstone PropertyIntel`. `CN=Android Debug` means
 `key.properties` was missing and the debug key signed the build; Play will
 refuse it.
 
+## iOS store readiness
+
+Three things in `ios/Runner/` exist for App Store review rather than for the
+build:
+
+- **`PrivacyInfo.xcprivacy`** — the app's privacy manifest: tracking off, the
+  data types the app sends (name, email, phone, address, photos, documents,
+  the Firebase Installation ID) and the required-reason APIs it reaches
+  through its plugins. Without it Apple mails an `ITMS-91053` warning after
+  upload, because `pdfx` and `path_provider_foundation` ship no manifest of
+  their own. Add a data type here whenever the app starts sending a new one,
+  and keep it in step with the App Privacy answers in App Store Connect.
+- **Two entitlements files.** `Runner.entitlements` (Release) sets
+  `aps-environment` to `production`; `RunnerDebug.entitlements` (Debug and
+  Profile) keeps `development`, which is what a development provisioning
+  profile allows. A TestFlight or App Store build signed with the sandbox
+  value gets no push at all.
+- **`ITSAppUsesNonExemptEncryption` is `false`** in `Info.plist`. The app only
+  speaks HTTPS, so the export-compliance questionnaire has one answer; the key
+  skips it on every upload.
+
 ## Driving the Android emulator from a shell
 
 Useful for live verification and screenshots:

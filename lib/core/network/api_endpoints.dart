@@ -64,6 +64,15 @@ abstract final class ApiEndpoints {
   // The signed-in user's own name, phone and avatar; no id in the path.
   static const String profile = '/profile';
 
+  // The signed-in user's notifications. Reading one marks it opened.
+  static const String notifications = '/notification';
+
+  static String notificationById(String id) => '$notifications/$id';
+
+  // Marks every one of the user's notifications opened; no body.
+  static const String notificationsMarkAllOpened =
+      '$notifications/mark-as-opened';
+
   // Payment: the invoice a new case creates, and the Paystack transaction that
   // settles it.
 

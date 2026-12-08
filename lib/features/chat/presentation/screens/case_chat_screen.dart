@@ -37,9 +37,13 @@ class _CaseChatScreenState extends ConsumerState<CaseChatScreen> {
   late final AppLifecycleListener _lifecycle;
   bool _toggling = false;
 
-  String get _display => (widget.reference?.isNotEmpty ?? false)
-      ? widget.reference!
-      : widget.caseId;
+  /// The caller's reference, else the loaded case's; never the raw path id,
+  /// which is all a notification has.
+  String? get _reference {
+    final passed = widget.reference;
+    if (passed != null && passed.isNotEmpty) return passed;
+    return ref.read(chatProvider(widget.caseId)).value?.thread.trackingId;
+  }
 
   ChatNotifier get _notifier => ref.read(chatProvider(widget.caseId).notifier);
 
@@ -106,7 +110,10 @@ class _CaseChatScreenState extends ConsumerState<CaseChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Case $_display', style: AppTextStyles.titleMedium),
+        title: Text(
+          _reference == null ? 'Case' : 'Case $_reference',
+          style: AppTextStyles.titleMedium,
+        ),
       ),
       body: SafeArea(
         child: conversation != null
@@ -171,7 +178,7 @@ class _CaseChatScreenState extends ConsumerState<CaseChatScreen> {
           child: Column(
             children: [
               if (conversation.isClosed) ...[
-                ChatClosedBanner(reference: _display),
+                ChatClosedBanner(reference: _reference ?? 'Case'),
                 const SizedBox(height: AppSizing.space12),
               ],
               ChatComposer(

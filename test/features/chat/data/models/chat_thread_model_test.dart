@@ -21,6 +21,7 @@ void main() {
     expect(legacy.messages, isEmpty);
     expect(legacy.stage, ChatCaseStage.accepted);
     expect(legacy.applicantName, isNull);
+    expect(legacy.trackingId, isNull);
 
     final nulled = ChatThreadModel.fromData(const <String, dynamic>{
       'status': 'closed',
@@ -30,6 +31,16 @@ void main() {
     expect(nulled.isOpen, isFalse);
     expect(nulled.stage, ChatCaseStage.other);
     expect(nulled.assigneeId, isNull);
+  });
+
+  test('keeps the tracking id, for a chat opened from a notification', () {
+    final opened = ChatThreadModel.fromData(const <String, dynamic>{
+      'id': '7e3818a4',
+      'trackingId': 'PI-NDEPYCME',
+      'status': 'pending-information',
+    });
+
+    expect(opened.trackingId, 'PI-NDEPYCME');
   });
 
   test('a new case has a closed conversation with an empty chat', () {

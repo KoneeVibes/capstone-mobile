@@ -70,8 +70,9 @@ free tier that sleeps when idle; the first request afterwards can take around
 
 ## Polling
 
-The API has no socket or push, so one screen polls: an open chat re-reads its
-case, 4 s apart while messages move and up to 30 s apart when they do not, one
+The API has no socket, and push only announces a notification
+([ADR 0040](adr/0040-push-delivered-by-installation-id.md)), so one screen
+polls: an open chat re-reads its case, 4 s apart while messages move and up to 30 s apart when they do not, one
 request at a time, and only while the screen is up and the app is in view
 ([ADR 0036](adr/0036-chat-on-the-case-conversation-polled.md)). Everything
 else re-reads on a visit. Do not add a background or list-wide poll.

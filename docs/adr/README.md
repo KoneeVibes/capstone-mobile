@@ -35,7 +35,7 @@ They are kept so the reason survives the people who were in the room.
 | [0028](0028-dashboard-counts-from-the-metrics-endpoint.md) | Home counts come from the metrics endpoint | Accepted; search-history note superseded by 0029 |
 | [0029](0029-recent-searches-from-search-history.md) | Recent searches come from the server's search history | Accepted |
 | [0030](0030-profile-from-the-profile-endpoint.md) | The Profile tab reads and writes `/profile` | Accepted |
-| [0031](0031-notifications-built-as-a-mock.md) | Notifications, built as a mock | Accepted |
+| [0031](0031-notifications-built-as-a-mock.md) | Notifications, built as a mock | Partly superseded by 0039 |
 | [0032](0032-signed-in-password-reset-and-account-deletion.md) | Signed-in password reset by code; account deletion stubbed | Accepted; deletion superseded by 0035 |
 | [0033](0033-per-user-state-is-auto-disposed.md) | Per-user state is auto-disposed | Accepted |
 | [0034](0034-client-applicant-details-from-the-profile.md) | A client's applicant name and phone come from their profile | Accepted |
@@ -43,6 +43,9 @@ They are kept so the reason survives the people who were in the room.
 | [0036](0036-chat-on-the-case-conversation-polled.md) | Chat reads the case's conversation, and polls for it | Accepted |
 | [0037](0037-android-release-signing.md) | Android release builds are signed with an upload key kept out of git | Accepted |
 | [0038](0038-android-backup-and-deep-linking-off.md) | Android backup and Flutter deep linking are switched off | Accepted |
+| [0039](0039-notifications-on-the-api.md) | Notifications on the API, and the device registered at sign-in | Accepted |
+| [0040](0040-push-delivered-by-installation-id.md) | Push delivered to the Firebase Installation ID | Partly superseded by 0041 |
+| [0041](0041-a-push-opens-from-its-own-category.md) | A push opens from its own category | Accepted |
 
 
 ## Writing one

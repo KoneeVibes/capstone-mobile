@@ -5,5 +5,9 @@ import '../entities/app_notification.dart';
 abstract class NotificationsRepository {
   Future<Result<List<AppNotification>>> fetchNotifications();
 
+  /// One record by id; reading it marks it `opened` on the server.
+  Future<Result<AppNotification>> fetchNotification(String id);
+
+  /// Marks every one of the user's notifications `opened`.
   Future<Result<void>> markAllRead();
 }

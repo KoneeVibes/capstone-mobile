@@ -41,7 +41,7 @@ Full screen, above the shells (no bottom bar):
   /{staff|client}/account/edit           update profile
   /{staff|client}/account/password       "Check your mail": the reset code
     .../password/reset, .../password/done  new password; password changed
-  /{staff|client}/notifications          notifications (mock, ADR 0031)
+  /{staff|client}/notifications          notifications (ADRs 0031, 0039)
 
 /legal/privacy-policy, /legal/terms   the legal pages, full screen; linked
                                       from Register and Profile
@@ -100,6 +100,14 @@ SecureStore ◀── AuthRepository ◀── AuthSessionNotifier ──▶ ses
   client's applicant email to it, because a client's cases are listed by
   `applicantEmail`. A session stored before this has no email until the next
   sign-in.
+- **Device.** Sign-in sends this install's Firebase Installation ID and
+  platform, and the API refuses it without them; sign-out sends the same ID to
+  deactivate the registration. No ID, no sign-in
+  ([ADR 0039](adr/0039-notifications-on-the-api.md)). Push is sent to that ID;
+  the app asks permission once signed in, and a tapped push opens what the
+  notification list would, from the category the push itself carries
+  ([ADR 0040](adr/0040-push-delivered-by-installation-id.md),
+  [ADR 0041](adr/0041-a-push-opens-from-its-own-category.md)).
 - **Staff role.** For a staff token, sign-in also reads `GET /staff/{id}` for
   the role and fails if it cannot (a 403 reads as `regular`). The role is
   stored with the token, and `SessionUser.permissions` (`StaffPermissions`,

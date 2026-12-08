@@ -56,10 +56,12 @@ ChatThread thread({
   List<ChatMessage>? messages,
   ChatCaseStage stage = ChatCaseStage.pendingInformation,
   String? assigneeId = officerId,
+  String? trackingId = 'PI-TEST0001',
 }) => ChatThread(
   isOpen: isOpen,
   messages: messages ?? [officerMessage, clientMessage],
   stage: stage,
   assigneeId: assigneeId,
   applicantName: 'Ada Okafor',
+  trackingId: trackingId,
 );

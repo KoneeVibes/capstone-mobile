@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/session/staff_role.dart';
+import '../../../../core/utils/device_identity.dart';
 import '../../domain/entities/sign_up_draft.dart';
 import '../models/auth_payloads.dart';
 
@@ -37,18 +38,25 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  const AuthRemoteDataSourceImpl(this._client);
+  const AuthRemoteDataSourceImpl(this._client, this._device);
 
   final ApiClient _client;
+  final DeviceIdentity _device;
 
   @override
   Future<String> signIn({
     required String email,
     required String password,
   }) async {
+    // No installation id, no sign-in: the API refuses the request without one.
+    final device = (await _device.current()).unwrapOrThrow();
     final response = await _client.post<Object?>(
       ApiEndpoints.signIn,
-      data: AuthPayloads.signIn(email: email, password: password),
+      data: AuthPayloads.signIn(
+        email: email,
+        password: password,
+        device: device,
+      ),
     );
 
     final token = response.body['token'];
@@ -59,8 +67,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> signUp(SignUpDraft draft) =>
-      _client.post<Object?>(ApiEndpoints.signUp, data: AuthPayloads.signUp(draft));
+  Future<void> signUp(SignUpDraft draft) => _client.post<Object?>(
+    ApiEndpoints.signUp,
+    data: AuthPayloads.signUp(draft),
+  );
 
   @override
   Future<void> verifySignUp({
@@ -92,7 +102,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   );
 
   @override
-  Future<void> signOut() => _client.post<Object?>(ApiEndpoints.signOut);
+  Future<void> signOut() async {
+    final device = (await _device.current()).unwrapOrThrow();
+    await _client.post<Object?>(
+      ApiEndpoints.signOut,
+      data: AuthPayloads.signOut(device),
+    );
+  }
 
   @override
   Future<StaffRole> fetchStaffRole({

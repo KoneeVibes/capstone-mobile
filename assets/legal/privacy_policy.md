@@ -296,6 +296,16 @@ The NDP Act provides data subjects with rights concerning access, rectification,
 
 You may exercise your rights by contacting us using the details provided in Section 2. 
 
+## **11.1 Deleting Your Account** 
+
+If you hold a registered client account, you may delete it yourself at any time from the mobile application: open the **Profile** tab and select **Delete account**. Deleting your account permanently removes the account, its one-time password records and your search history. 
+
+Cases, invoices and disputes already on record are retained, because we are required to keep records of services performed and payments received; they are retained in accordance with Section 10. 
+
+You may also request deletion of your account, or of personal data we hold about you, by emailing **info@capstoneglobalhq.com** with the subject "Account deletion". We will respond within the timeframe required by applicable law. 
+
+Staff accounts are created and removed by Capstone's administrators rather than by the account holder. If you are a member of staff, contact your administrator or email us using the address above. 
+
 We may need to request additional information from you to verify your identity before responding to certain requests. This is intended to prevent unauthorised disclosure of personal data. 
 
 We will respond to valid requests within the timeframe required by applicable law. 
@@ -324,9 +334,9 @@ A separate Cookie Notice may be provided where appropriate.
 
 ## **14. CHILDREN'S PRIVACY** 
 
-Our Services are intended for persons who are legally capable of entering into the relevant transactions and agreements. 
+Our Services are intended only for persons who are at least **18 years old** and legally capable of entering into the relevant transactions and agreements. They are not directed at children, and we do not knowingly collect personal data from anyone under 18. 
 
-We do not knowingly collect personal data from children in circumstances where such collection is prohibited by applicable law. 
+If we become aware that we hold personal data belonging to a person under 18, we will delete it without undue delay. 
 
 If you believe that a child has provided personal data to us without appropriate authorisation, please contact us so that we can take appropriate steps. 
 

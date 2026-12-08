@@ -10,6 +10,14 @@ By accessing the Platform, creating an Account, submitting a Property details fo
 
 If you do not agree to these Terms, you must not use the Platform or Services. These Terms should be read together with Capstone's **Privacy Policy**, which explains how we collect, use, store and protect personal data. 
 
+## **1.1 ELIGIBILITY** 
+
+The Platform and Services are available only to persons who are at least **18 years old** and who have the legal capacity to enter into a binding contract. By creating an Account or ordering a Service you confirm that you meet those requirements. 
+
+Where you use the Platform on behalf of a company or other organisation, you confirm that you are authorised to bind that organisation to these Terms. 
+
+Capstone does not knowingly provide the Services to anyone under 18, and may suspend or close an Account where it becomes aware that this requirement is not met. 
+
 ## **2. DEFINITIONS** 
 
 For purposes of these Terms: 
@@ -759,6 +767,8 @@ Capstone may suspend or terminate your Account or access to the Platform where:
 Where reasonably practicable, Capstone will provide notice before suspension or termination. 
 
 Termination will not affect rights or obligations that accrued before termination. 
+
+**Closing your Account.** A registered client may delete their Account at any time from the mobile application, under **Profile → Delete account**, or by emailing **info@capstoneglobalhq.com**. Deletion permanently removes the Account, its one-time password records and the User's search history. Cases, invoices and disputes already on record are retained as described in the Privacy Policy, and deletion does not affect any fee already incurred or any Service already performed. Staff accounts are created and removed by Capstone's administrators. 
 
 ## **28. FORCE MAJEURE** 
 
